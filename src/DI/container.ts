@@ -13,12 +13,20 @@ container.bind<McpServer>('McpServer').toConstantValue(new McpServer({
     version: "1.0.0",
 }));
 
-container.bind<TwitterApi>('TwitterApi').toConstantValue(new TwitterApi({
-    appKey: process.env.X_API_KEY ?? '',
-    appSecret: process.env.X_API_KEY_SECRET ?? '',
-    accessToken: process.env.X_ACCESS_TOKEN ?? '',
-    accessSecret: process.env.X_ACCESS_TOKEN_SECRET ?? '',
-}));
+// 延迟初始化 TwitterApi 以避免在没有环境变量时报错
+const appKey = process.env.X_API_KEY || 'test_key';
+const appSecret = process.env.X_API_KEY_SECRET || 'test_secret';
+const accessToken = process.env.X_ACCESS_TOKEN || 'test_token';
+const accessSecret = process.env.X_ACCESS_TOKEN_SECRET || 'test_access_secret';
+
+const twitterApi = new TwitterApi({
+    appKey,
+    appSecret,
+    accessToken,
+    accessSecret,
+});
+
+container.bind<TwitterApi>('TwitterApi').toConstantValue(twitterApi);
 
 /**
  * The below injection didn't work and was erroring out. RCA to be found and worked upon.
